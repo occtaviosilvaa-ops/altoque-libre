@@ -25,9 +25,13 @@ jobs:
       - name: Publicar en Cloudflare
         if: steps.cambio.outputs.si == 'si'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          LLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 0d38733ebfe8cfdc3c2418f30c07f126
-        run: npx --yes wrangler@3.112.0 pages deploy salida --project-name altoque-libre --branch main --commit-dirty=true
+        run: |
+          # la llave sin espacios ni saltos de línea que se cuelen al pegarla
+          export CLOUDFLARE_API_TOKEN="$(printf '%s' "$LLAVE" | tr -d '[:space:]')"
+          echo "largo de la llave: ${#CLOUDFLARE_API_TOKEN}"
+          npx --yes wrangler@3.112.0 pages deploy salida --project-name altoque-libre --branch main --commit-dirty=true
       - name: Guardar la huella
         if: steps.cambio.outputs.si == 'si'
         run: |
